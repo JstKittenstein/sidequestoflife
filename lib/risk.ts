@@ -43,5 +43,5 @@ export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, mo
     : maxStake <= 0 ? (pending > 0 ? "⏳ Ruang habis. Tunggu slip pending selesai." : "Belum ada ruang untuk slip baru.")
     : "Masih dalam batas. Nggak ada target juga nggak apa-apa.";
 
-  return { capital, profit, perDay, today, pending, target, periods, maxStake, maxPending, status };
+  return { base, capital, profit, perDay, today, pending, target, periods, maxStake, maxPending, status };
 }
