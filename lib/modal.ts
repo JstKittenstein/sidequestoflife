@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase";
 
-type Tx = { type: string; amount: number; reference_id: string | null };
+type Tx = { type: string; amount: number; reference_id: string | null; account_id: string };
 
 async function all<T>(table: "transactions" | "bet_slips", columns: string, user: string): Promise<T[]> {
   const rows: T[] = [];
@@ -15,8 +15,8 @@ async function all<T>(table: "transactions" | "bet_slips", columns: string, user
 // Modal real time: stake ambil dari modal dulu. Menang/void/cashout balikin porsi modalnya, kalah hangus.
 export async function fetchModal(user: string) {
   const [acc, txs, slips] = await Promise.all([
-    createClient().from("accounts").select("balance").eq("user_id", user).eq("account_type", "betting").single(),
-    all<Tx>("transactions", "type,amount,reference_id", user),
+    createClient().from("accounts").select("id,balance").eq("user_id", user).eq("account_type", "betting").single(),
+    all<Tx>("transactions", "type,amount,reference_id,account_id", user),
     all<{ id: string; stake: number; status: string; actual_payout: number | null }>("bet_slips", "id,stake,status,actual_payout", user),
   ]);
   if (acc.error) throw acc.error;
@@ -25,7 +25,8 @@ export async function fetchModal(user: string) {
   let capital = 0, deposit = 0, withdrawn = 0;
   for (const t of txs) {
     const amount = Number(t.amount), id = t.reference_id ?? "";
-    if (t.type === "deposit") { deposit += amount; capital += amount; }
+    // "income" ke betting wallet = modal yang dicatat lewat menu Pemasukan lama.
+    if (t.type === "deposit" || (t.type === "income" && t.account_id === acc.data.id)) { deposit += amount; capital += amount; }
     else if (t.type === "withdrawal") { withdrawn += amount; capital = Math.max(0, capital - amount); }
     else if (t.type === "stake") { const part = Math.min(capital, amount); capital -= part; held.set(id, part); }
     else if (t.type === "payout" || t.type === "cashout") {

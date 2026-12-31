@@ -33,7 +33,7 @@ export function Dashboard() {
   const settled=slips.filter(x=>x.status!=="pending");
   const profit=settled.reduce((n,x)=>n+Number(x.net_result??0),0);
   const betting=Number(accounts.find(x=>x.account_type==="betting")?.balance??0);
-  if(live)setData({betting,deposit:sum("deposit"),withdrawal:sum("withdrawal"),stake:sum("stake"),payout:sum("payout")+sum("cashout"),profit,pending:slips.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.stake),0),transactions:tx.slice(0,8),slips:slips.slice(0,6),series:[]});
+  if(live)setData({betting,deposit:sum("deposit")+tx.filter(x=>x.type==="income"&&x.account_id===accounts.find(a=>a.account_type==="betting")?.id).reduce((n,x)=>n+Number(x.amount),0),withdrawal:sum("withdrawal"),stake:sum("stake"),payout:sum("payout")+sum("cashout"),profit,pending:slips.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.stake),0),transactions:tx.slice(0,8),slips:slips.slice(0,6),series:[]});
   }catch(e){if(live){setError(errorMessage(e,"Penyebab tidak diketahui."));
   toast.error("Data gagal dimuat");
   }}finally{if(live)setLoading(false);
