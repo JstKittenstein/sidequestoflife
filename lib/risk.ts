@@ -9,7 +9,7 @@ export function loadPct(): Pct {
 export const day = (d: string | Date) => new Date(d).toLocaleDateString("sv-SE"); // YYYY-MM-DD waktu lokal
 const num = (v: number | null | undefined) => (v == null ? null : Number(v));
 
-export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, now = new Date()) {
+export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, modal: number, now = new Date()) {
   const todayKey = day(now);
   const monday = new Date(now);
   monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
@@ -21,7 +21,9 @@ export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, no
 
   const today = perDay.get(todayKey) ?? 0;
   const pending = rows.filter((r) => r.status === "pending").reduce((n, r) => n + Number(r.stake), 0);
-  const base = Math.max(0, wallet + pending - today); // saldo awal hari (perkiraan)
+  const equity = wallet + pending;
+  const capital = Math.min(modal, equity), profit = equity - capital;
+  const base = Math.max(0, Math.min(modal, equity - today)); // modal di awal hari (perkiraan)
   const target = (base * pct.target) / 100;
 
   const daily = num(limits.daily_loss_limit);
@@ -47,5 +49,5 @@ export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, no
     : maxStake <= 0 ? (pending > 0 ? "⏳ Ruang habis. Tunggu slip pending selesai." : "Belum ada ruang untuk slip baru.")
     : "Masih dalam batas. Nggak ada target juga nggak apa-apa.";
 
-  return { perDay, today, pending, target, periods, maxStake, maxPending, status };
+  return { capital, profit, perDay, today, pending, target, periods, maxStake, maxPending, status };
 }

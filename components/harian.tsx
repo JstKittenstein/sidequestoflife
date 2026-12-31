@@ -14,17 +14,17 @@ export function Harian() {
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return;
       const [a, s, r] = await Promise.all([
-        sb.from("accounts").select("balance").eq("user_id", user.id).eq("account_type", "betting").single(),
+        sb.from("accounts").select("balance,modal").eq("user_id", user.id).eq("account_type", "betting").single(),
         sb.from("bet_slips").select("stake,status,net_result,settled_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1000),
         sb.from("risk_limits").select("*").eq("user_id", user.id).maybeSingle(),
       ]);
       if (a.error || s.error || r.error) { setFailed(true); return; }
-      setData(hitung(s.data as Row[], Number(a.data.balance), r.data ?? {}, loadPct()));
+      setData(hitung(s.data as Row[], Number(a.data.balance), r.data ?? {}, loadPct(), Number(a.data.modal)));
     })();
   }, []);
   if (failed) return <div className="notice" role="alert"><span>Info batas risiko gagal dimuat. Muat ulang halaman.</span></div>;
   if (!data) return null;
-  const { today, target, periods, maxStake, maxPending, pending, perDay, status } = data;
+  const { capital, profit, today, target, periods, maxStake, maxPending, pending, perDay, status } = data;
 
   return (
     <section className="panel saldo">
@@ -33,6 +33,8 @@ export function Harian() {
       <progress max={target || 1} value={Math.max(0, today)} aria-label="Progres target" />
       <p role="status">{status}</p>
       <dl className="rows">
+        <div><dt>Modal (dasar hitungan)</dt><dd>{idr(capital)}</dd></div>
+        <div><dt>Keuntungan</dt><dd>{idr(profit)}</dd></div>
         <div><dt>Target untung</dt><dd>{idr(target)}</dd></div>
         {periods.map((p) => <div key={p.label}><dt>Rugi {p.label} (terpakai / batas)</dt><dd>{idr(p.used)} / {idr(p.limit)}</dd></div>)}
         {maxPending != null && <div><dt>Stake menunggu (terpakai / batas)</dt><dd>{idr(pending)} / {idr(maxPending)}</dd></div>}
