@@ -41,7 +41,6 @@ export function Dashboard() {
   return()=>{live=false}},[]);
   const value = (n: number) => (loading ? <span className="skeleton" /> : <CountUp value={n} />);
   const stats = [
-    { label: "Betting wallet", amount: data.betting, sub: "Saldo platform", tone: "lead" },
     { label: "Laba/rugi betting", amount: data.profit, sub: "All time", tone: data.profit > 0 ? "positive" : data.profit < 0 ? "negative" : "" },
     { label: "Stake menunggu", amount: data.pending, sub: "All time", tone: "" },
   ];
@@ -76,7 +75,8 @@ export function Dashboard() {
           <button className="btn secondary" onClick={() => location.reload()}>Muat ulang</button>
         </div>
       )}
-      <div className="stats">
+      <Keuangan />
+      <div className="stats two">
         {stats.map((m) => (
           <div className={`stat ${m.tone === "lead" ? "lead" : ""}`} key={m.label}>
             <span className="muted">{m.label}</span>
@@ -85,7 +85,6 @@ export function Dashboard() {
           </div>
         ))}
       </div>
-      <Keuangan />
       <div className="split">
         <section className="panel">
           <h2>Arus betting wallet</h2>

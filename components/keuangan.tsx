@@ -8,6 +8,9 @@ export function Keuangan() {
   const [d, setD] = useState<Awaited<ReturnType<typeof fetchModal>> | null>(null);
   const [note, setNote] = useState("Menghitung…");
   const [time, setTime] = useState("");
+  const [split, setSplit] = useState(false);
+  useEffect(() => { try { setSplit(localStorage.getItem("saldo-mode") === "split"); } catch {} }, []);
+  const pick = (v: boolean) => { setSplit(v); try { localStorage.setItem("saldo-mode", v ? "split" : "total"); } catch {} };
   useEffect(() => {
     let live = true;
     const load = async () => {
@@ -24,24 +27,26 @@ export function Keuangan() {
     return () => { live = false; clearInterval(id); document.removeEventListener("visibilitychange", load); };
   }, []);
   return (
-    <section className="panel">
-      <h2>Cek keuangan</h2>
-      {d ? (
+    <section className="panel saldo">
+      <div className="saldo-head">
+        <h2>Betting wallet</h2>
+        <div className="period">
+          <button className={`btn ${split ? "secondary" : ""}`} aria-pressed={!split} onClick={() => pick(false)}>Total</button>
+          <button className={`btn ${split ? "" : "secondary"}`} aria-pressed={split} onClick={() => pick(true)}>Dipisah</button>
+        </div>
+      </div>
+      {!d ? <p className="muted">{note}</p> : !split ? (
+        <><strong className="saldo-big">{idr(d.capitalLeft + d.profitLeft)}</strong><p className="meta">Total saldo · diperbarui {time}</p></>
+      ) : (
         <>
-          <h3>Real time</h3>
-          <dl className="rows">
-            <div><dt>Modal bersih (sisa di wallet)</dt><dd>{idr(d.capitalLeft)}</dd></div>
-            <div><dt>Keuntungan bersih (belum ditarik)</dt><dd>{idr(d.profitLeft)}</dd></div>
-            <div><dt>Stake menunggu hasil</dt><dd>{idr(d.pending)}</dd></div>
-          </dl>
-          <h3>All time</h3>
-          <dl className="rows">
-            <div><dt>Modal bersih (total deposit)</dt><dd>{idr(d.deposit)}</dd></div>
-            <div><dt>{d.netProfit < 0 ? "Rugi bersih" : "Keuntungan bersih"}</dt><dd>{idr(d.netProfit)}</dd></div>
-          </dl>
-          <p className="meta">Diperbarui {time}, otomatis tiap 15 detik.</p>
+          <div className="saldo-split">
+            <div><span className="muted">Modal</span><strong>{idr(d.capitalLeft)}</strong></div>
+            <div><span className="muted">Keuntungan</span><strong className="positive">{idr(d.profitLeft)}</strong></div>
+          </div>
+          <p className="meta">All time: modal {idr(d.deposit)} · {d.netProfit < 0 ? "rugi" : "keuntungan"} {idr(d.netProfit)}</p>
+          <p className="meta">Diperbarui {time}</p>
         </>
-      ) : <p className="muted">{note}</p>}
+      )}
     </section>
   );
 }
