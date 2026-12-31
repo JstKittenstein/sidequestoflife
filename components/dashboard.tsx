@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase";
 import { idr,dateID } from "@/lib/format";
 import { errorMessage } from "@/lib/error";
 import { Status } from "@/components/status";
-import { Cat } from "@/components/cat";
 import { CountUp } from "@/components/count-up";
 import { PageHeader } from "@/components/page-header";
 import { toast } from "sonner";
@@ -53,7 +52,7 @@ export function Dashboard() {
     <>
       {header}
       <div className="cat-hero">
-        <Cat size={112} interactive />
+        <div id="cat-dock" className="cat-dock"><span>🏠 Kandang</span></div>
         <p className="bubble">{catLine}</p>
       </div>
       {signedOut && (

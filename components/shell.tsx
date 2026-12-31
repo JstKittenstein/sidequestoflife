@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Cat } from "@/components/cat";
-import { Activity, ArrowLeftRight, ChartNoAxesCombined, FileSpreadsheet, LayoutDashboard, Menu, Settings, ShieldCheck, Wallet, X } from "lucide-react";
+import { Companion } from "@/components/companion";
+import { Activity, ArrowLeftRight, ChartNoAxesCombined, FileSpreadsheet, LayoutDashboard, Settings, ShieldCheck, Wallet } from "lucide-react";
 
 const items = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -19,29 +20,47 @@ const items = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const links = items.map((x) => (
-    <Link key={x.href} href={x.href} onClick={() => setOpen(false)} aria-current={path === x.href ? "page" : undefined} className={`navlink ${path === x.href ? "active" : ""}`}>
-      <x.icon size={16} aria-hidden />
-      {x.label}
-    </Link>
-  ));
+  const [sky, setSky] = useState<"" | "night" | "day">("");
+  const [dark, setDark] = useState(false);
+  const here = items.find((x) => x.href === path) ?? items[0];
+
+  const apply = (v: boolean) => { setDark(v); document.documentElement.dataset.theme = v ? "dark" : "light"; };
+  useEffect(() => { try { apply(localStorage.getItem("theme") === "dark"); } catch {} }, []);
+  useEffect(() => setOpen(false), [path]);
+
+  const toggleTheme = () => {
+    if (sky) return;
+    const next = !dark;
+    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return apply(next);
+    setSky(next ? "night" : "day");
+    setTimeout(() => apply(next), 1300);
+    setTimeout(() => setSky(""), 2600);
+  };
+
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand"><Cat size={32} />sidequestoflife</div>
-        <nav>{links}</nav>
-      </aside>
-      <div className="content">
-        <div className="mobile-bar">
-          <div className="brand"><Cat size={32} />sidequestoflife</div>
-          <button className="btn secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? <X size={16} aria-hidden /> : <Menu size={16} aria-hidden />}
-            {open ? "Tutup" : "Menu"}
-          </button>
+      <header className={`island glass ${open ? "open" : ""}`} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+        <button className="island-pill" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Cat size={28} />
+          <b>{here.label}</b>
+          <here.icon size={16} aria-hidden />
+        </button>
+        <div className="island-body" inert={!open}>
+          <nav>
+            {items.map((x) => (
+              <Link key={x.href} href={x.href} onClick={() => setOpen(false)} aria-current={path === x.href ? "page" : undefined}>
+                <x.icon size={20} aria-hidden />
+                {x.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-        {open && <nav className="mobile-menu">{links}</nav>}
-        <main className="main" key={path}>{children}</main>
-      </div>
+      </header>
+      {open && <div className="island-scrim" onClick={() => setOpen(false)} />}
+      <div className="content"><main className="main" key={path}>{children}</main></div>
+      <Companion dark={dark} onTheme={toggleTheme} />
+      {sky && <div className={`sky ${sky}`} aria-hidden><i /></div>}
     </div>
   );
 }
