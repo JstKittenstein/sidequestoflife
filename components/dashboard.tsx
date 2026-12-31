@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase";
 import { idr,dateID } from "@/lib/format";
 import { PageHeader } from "@/components/page-header";
 import { toast } from "sonner";
-import { Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis } from "recharts";
 import Link from "next/link";
 import type { Transaction,Slip } from "@/lib/types";
 type Summary={personal:number;betting:number;deposit:number;withdrawal:number;stake:number;payout:number;profit:number;pending:number;transactions:Transaction[];slips:Slip[];series:{date:string;net:number}[]};
