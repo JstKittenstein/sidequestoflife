@@ -1,4 +1,5 @@
 "use client";
+import { Harian } from "@/components/harian";
 import { PixelHouse } from "@/components/pixel";
 import { Keuangan } from "@/components/keuangan";
 import { fetchSlipsAndLegs } from "@/lib/fetch-slips";
@@ -76,6 +77,7 @@ export function Dashboard() {
         </div>
       )}
       <Keuangan />
+      <Harian />
       <div className="stats two">
         {stats.map((m) => (
           <div className={`stat ${m.tone === "lead" ? "lead" : ""}`} key={m.label}>
