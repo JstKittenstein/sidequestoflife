@@ -1,6 +1,46 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, ArrowLeftRight, ChartNoAxesCombined, FileSpreadsheet, LayoutDashboard, Settings, ShieldCheck, Wallet } from "lucide-react";
-const items = [{href:"/",label:"Overview",icon:LayoutDashboard},{href:"/finance",label:"Finance",icon:Wallet},{href:"/betting",label:"Betting",icon:Activity},{href:"/transactions",label:"Transactions",icon:ArrowLeftRight},{href:"/analytics",label:"Analytics",icon:ChartNoAxesCombined},{href:"/risk",label:"Risk Control",icon:ShieldCheck},{href:"/imports",label:"Import Center",icon:FileSpreadsheet},{href:"/settings",label:"Settings",icon:Settings}];
-export function Shell({children}:{children:React.ReactNode}){const path=usePathname();return <div className="shell"><aside className="sidebar"><div className="brand">PARLAY <span>FINANCE</span></div><div className="navlabel">WORKSPACE</div>{items.map(x=><Link key={x.href} href={x.href} className={`navlink ${path===x.href?"active":""}`}><x.icon size={16}/>{x.label}</Link>)}<div style={{marginTop:"auto",padding:"18px 12px",color:"#627181",fontSize:11}}>PERSONAL FINANCIAL TERMINAL<br/>v1.0.0</div></aside><main className="main">{children}</main><nav className="mobile-nav">{items.slice(0,5).map(x=><Link key={x.href} href={x.href}><x.icon size={17}/><br/>{x.label}</Link>)}</nav></div>}
+import { Activity, ArrowLeftRight, ChartNoAxesCombined, FileSpreadsheet, LayoutDashboard, Menu, Settings, ShieldCheck, Wallet, X } from "lucide-react";
+
+const items = [
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/finance", label: "Finance", icon: Wallet },
+  { href: "/betting", label: "Betting", icon: Activity },
+  { href: "/transactions", label: "Transaksi", icon: ArrowLeftRight },
+  { href: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+  { href: "/risk", label: "Batas risiko", icon: ShieldCheck },
+  { href: "/imports", label: "Import", icon: FileSpreadsheet },
+  { href: "/settings", label: "Pengaturan", icon: Settings },
+];
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const links = items.map((x) => (
+    <Link key={x.href} href={x.href} onClick={() => setOpen(false)} aria-current={path === x.href ? "page" : undefined} className={`navlink ${path === x.href ? "active" : ""}`}>
+      <x.icon size={16} aria-hidden />
+      {x.label}
+    </Link>
+  ));
+  return (
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="brand">Parlay Finance</div>
+        <nav>{links}</nav>
+      </aside>
+      <div className="content">
+        <div className="mobile-bar">
+          <div className="brand">Parlay Finance</div>
+          <button className="btn secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? <X size={16} aria-hidden /> : <Menu size={16} aria-hidden />}
+            {open ? "Tutup" : "Menu"}
+          </button>
+        </div>
+        {open && <nav className="mobile-menu">{links}</nav>}
+        <main className="main">{children}</main>
+      </div>
+    </div>
+  );
+}
