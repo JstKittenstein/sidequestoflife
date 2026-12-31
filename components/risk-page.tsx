@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { useAuthData } from "@/components/data-pages";
 import { defaults, loadPct, type Pct } from "@/lib/risk";
 
-const persen = { target: "Target untung harian (%)", loss: "Batas rugi harian (%)", stake: "Maks. per slip (%)" };
+const persen = { target: "Target untung harian (%)", loss: "Batas rugi harian (%)", stake: "Maks. per slip (%)", move: "Keuntungan harian yang pindah ke modal (%)" };
 export function RiskPage() {
   const { user } = useAuthData();
   const [pct, setPct] = useState<Pct>(defaults);

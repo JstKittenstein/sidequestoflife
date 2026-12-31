@@ -1,8 +1,8 @@
-export type Pct = { target: number; loss: number; stake: number };
+export type Pct = { target: number; loss: number; stake: number; move: number };
 export type Limits = { daily_loss_limit?: number | null; weekly_loss_limit?: number | null; monthly_loss_limit?: number | null; maximum_stake?: number | null; maximum_pending_exposure?: number | null };
 export type Row = { stake: number; status: string; net_result: number | null; settled_at: string | null };
 
-export const defaults: Pct = { target: 10, loss: 10, stake: 5 };
+export const defaults: Pct = { target: 10, loss: 10, stake: 5, move: 0 };
 export function loadPct(): Pct {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem("harian") ?? "{}") }; } catch { return defaults; }
 }

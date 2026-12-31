@@ -8,6 +8,7 @@ import { hitung, loadPct, type Row } from "@/lib/risk";
 export function Harian() {
   const [data, setData] = useState<ReturnType<typeof hitung> | null>(null);
   const [failed, setFailed] = useState(false);
+  const [move, setMove] = useState(0);
   useEffect(() => {
     (async () => {
       const sb = createClient();
@@ -21,6 +22,7 @@ export function Harian() {
       ]);
       if (a.error || s.error || r.error || !m) { setFailed(true); return; }
       setData(hitung(s.data as Row[], Number(a.data.balance), r.data ?? {}, loadPct(), m.capitalLeft + m.pending));
+      setMove(loadPct().move);
     })();
   }, []);
   if (failed) return <div className="notice" role="alert"><span>Info batas risiko gagal dimuat. Muat ulang halaman.</span></div>;
@@ -28,6 +30,8 @@ export function Harian() {
   const { today, target, periods } = data;
   const limit = periods[0].limit;
   const kena = today < 0 && -today >= limit;
+
+  const pindah = Math.floor((Math.max(0, today) * move) / 100);
 
   const bar = (label: string, nilai: number, batas: number, tone: string) => {
     const isi = batas > 0 ? Math.min(100, (nilai / batas) * 100) : 0;
@@ -51,6 +55,12 @@ export function Harian() {
       <strong className={today > 0 ? "positive" : today < 0 ? "negative" : ""}>{idr(today)}</strong>
       {bar("Keuntungan", Math.max(0, today), target, "positive")}
       {bar("Kerugian", Math.max(0, -today), limit, "negative")}
+      {today > 0 && (
+        <dl className="rows">
+          <div><dt>Pindah ke modal ({move}%)</dt><dd>{idr(pindah)}</dd></div>
+          <div><dt>Tarik</dt><dd>{idr(today - pindah)}</dd></div>
+        </dl>
+      )}
       {kena && <p role="alert" className="negative">Batas rugi harian kena. Stop dulu.</p>}
     </section>
   );
