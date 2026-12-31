@@ -127,7 +127,23 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
     if (!p || p.held) return;
     if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) return;
     clearTimeout(p.t); p.moved = true; free.current = true;
-    pos.current = { x: e.clientX - p.ox, y: e.clientY - p.oy };
+    let x = e.clientX - p.ox, y = e.clientY - p.oy;
+    // Magnet kandang: makin dekat makin ketarik, di jarak dekat langsung nempel.
+    const node = document.getElementById("cat-dock");
+    let near = false;
+    if (node) {
+      const d = node.getBoundingClientRect();
+      const tx = d.left + (d.width - 80) / 2, ty = d.bottom - 86;
+      const dist = Math.hypot(tx - x, ty - y);
+      if (dist < 140) {
+        near = true;
+        const k = dist < 60 ? 1 : ((140 - dist) / 80) ** 2;
+        x += (tx - x) * k; y += (ty - y) * k;
+      }
+      if (near && !node.classList.contains("magnet")) navigator.vibrate?.(12);
+      node.classList.toggle("magnet", near);
+    }
+    pos.current = { x, y };
     if (!follow) { setFollow(true); try { localStorage.setItem("cat-follow", "1"); } catch {} }
   };
   const up = (cancelled = false) => {
@@ -135,6 +151,12 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
     if (!p) return;
     clearTimeout(p.t);
     if (!p.moved && !p.held && !cancelled) pat();
+    const node = document.getElementById("cat-dock");
+    if (node?.classList.contains("magnet")) {
+      node.classList.remove("magnet");
+      free.current = false; pos.current = { x: 9999, y: 9999 };
+      setSay("Pulang ke kandang, meong!");
+    }
     press.current = null;
   };
 

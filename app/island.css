@@ -71,3 +71,6 @@
 .orb:active { scale: .9; }
 @keyframes orb-out { from { translate: 0 0; scale: .2; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+/* Magnet kandang */
+.cat-dock { transition: scale .25s cubic-bezier(.3,1.6,.5,1), filter .25s; }
+.cat-dock.magnet { scale: 1.12; filter: drop-shadow(0 0 14px var(--accent)); }
