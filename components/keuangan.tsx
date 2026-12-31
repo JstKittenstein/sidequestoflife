@@ -43,8 +43,7 @@ export function Keuangan() {
             <div><span className="muted">Modal</span><strong>{idr(d.capitalLeft)}</strong></div>
             <div><span className="muted">Keuntungan</span><strong className="positive">{idr(d.profitLeft)}</strong></div>
           </div>
-          <p className="meta">All time: modal {idr(d.deposit)} · {d.netProfit < 0 ? "rugi" : "keuntungan"} {idr(d.netProfit)}</p>
-          <p className="meta">Diperbarui {time}</p>
+          <p className="meta">Real time · diperbarui {time}</p>
         </>
       )}
     </section>
