@@ -1,4 +1,5 @@
 "use client";
+import { Keuangan } from "@/components/keuangan";
 import { fetchSlipsAndLegs } from "@/lib/fetch-slips";
 import { useEffect,useState } from "react";
 import { createClient } from "@/lib/supabase";
@@ -83,6 +84,7 @@ export function Dashboard() {
           </div>
         ))}
       </div>
+      <Keuangan />
       <div className="split">
         <section className="panel">
           <h2>Arus betting wallet</h2>

@@ -2,10 +2,22 @@
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { Cat } from "@/components/cat";
 import { fetchSlipsAndLegs } from "@/lib/fetch-slips";
+import { fetchModal } from "@/lib/modal";
 import { createClient } from "@/lib/supabase";
 
 const tips = ["Catat transaksi di hari yang sama, biar saldo nggak meleset.", "Tentuin batas rugi sebelum mulai, bukan sesudah.", "Jangan ngejar kekalahan. Istirahat dulu, meong.", "Pisahin uang kebutuhan dari betting wallet."];
 const rp = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+
+async function money() {
+  try {
+    const { data: { user } } = await createClient().auth.getUser();
+    if (!user) return "Login dulu buat cek modal.";
+    const d = await fetchModal(user.id);
+    return `Sisa modal ${rp(d.capitalLeft)}. Untung belum ditarik ${rp(d.profitLeft)}, sudah ditarik ${rp(d.profitTaken)}.`;
+  } catch {
+    return "Gagal ngecek, coba lagi nanti.";
+  }
+}
 
 async function report() {
   try {
@@ -105,6 +117,7 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
           <button onClick={pat}>🐾 Pat pat</button>
           <button onClick={() => { setPanel(false); setSay(tips[Math.floor(Math.random() * tips.length)]); }}>💡 Saran</button>
           <button onClick={async () => { setPanel(false); setSay("Bentar, aku cek dulu…"); setSay(await report()); }}>📊 Laporan</button>
+          <button onClick={async () => { setPanel(false); setSay("Bentar, aku hitung dulu…"); setSay(await money()); }}>💰 Cek modal</button>
           <button onClick={() => setMode(!follow)}>{follow ? "🏠 Balik ke dock" : "🚶 Ikutin aku"}</button>
           <button onClick={() => { setPanel(false); onTheme(); }}>{dark ? "🌅 Mode terang" : "🌙 Mode gelap"}</button>
           <button onClick={() => setPanel(false)}>✕ Tutup</button>
