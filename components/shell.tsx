@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Cat } from "@/components/cat";
 import { Activity, ArrowLeftRight, ChartNoAxesCombined, FileSpreadsheet, LayoutDashboard, Menu, Settings, ShieldCheck, Wallet, X } from "lucide-react";
 
 const items = [
@@ -27,19 +28,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand">Parlay Finance</div>
+        <div className="brand"><Cat size={32} />sidequestoflife</div>
         <nav>{links}</nav>
       </aside>
       <div className="content">
         <div className="mobile-bar">
-          <div className="brand">Parlay Finance</div>
+          <div className="brand"><Cat size={32} />sidequestoflife</div>
           <button className="btn secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X size={16} aria-hidden /> : <Menu size={16} aria-hidden />}
             {open ? "Tutup" : "Menu"}
           </button>
         </div>
         {open && <nav className="mobile-menu">{links}</nav>}
-        <main className="main">{children}</main>
+        <main className="main" key={path}>{children}</main>
       </div>
     </div>
   );

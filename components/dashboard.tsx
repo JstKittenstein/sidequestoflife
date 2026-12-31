@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase";
 import { idr,dateID } from "@/lib/format";
 import { errorMessage } from "@/lib/error";
 import { Status } from "@/components/status";
+import { Cat } from "@/components/cat";
+import { CountUp } from "@/components/count-up";
 import { PageHeader } from "@/components/page-header";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -36,7 +38,7 @@ export function Dashboard() {
   }}finally{if(live)setLoading(false);
   }})();
   return()=>{live=false}},[]);
-  const value = (n: number) => (loading ? <span className="skeleton" /> : idr(n));
+  const value = (n: number) => (loading ? <span className="skeleton" /> : <CountUp value={n} />);
   const stats = [
     { label: "Total kekayaan", amount: data.personal + data.betting, sub: "Personal + betting", tone: "lead" },
     { label: "Personal wallet", amount: data.personal, sub: "Dana pribadi", tone: "" },
@@ -45,10 +47,15 @@ export function Dashboard() {
     { label: "Stake menunggu", amount: data.pending, sub: "Dari 6 slip terbaru", tone: "" },
   ];
   const header = <PageHeader title="Overview" subtitle="Posisi saldo dan aktivitas terakhir." action={<Link className="btn" href="/finance">Catat transaksi</Link>} />;
+  const catLine = loading ? "Sebentar, lagi ngendus datamu…" : signedOut ? "Meong! Login dulu yuk." : error ? "Aduh, datanya belum ketangkap." : data.pending > 0 ? "Masih ada slip yang menunggu hasil." : "Semua tenang. Elus aku dulu boleh.";
 
   return (
     <>
       {header}
+      <div className="cat-hero">
+        <Cat size={112} interactive />
+        <p className="bubble">{catLine}</p>
+      </div>
       {signedOut && (
         <div className="notice">
           <span>Kamu belum login, jadi data belum bisa ditampilkan.</span>
