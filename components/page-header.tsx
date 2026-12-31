@@ -1,0 +1,1 @@
+export function PageHeader({title,subtitle,action}:{title:string;subtitle:string;action?:React.ReactNode}){return <div className="topbar"><div><div className="eyebrow">PARLAY FINANCE / WORKSPACE</div><h1 className="h1">{title}</h1><div className="muted" style={{fontSize:12}}>{subtitle}</div></div>{action}</div>}
