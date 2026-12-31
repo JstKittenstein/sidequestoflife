@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { Cat } from "@/components/cat";
+import { fetchSlipsAndLegs } from "@/lib/fetch-slips";
 import { createClient } from "@/lib/supabase";
 
 const tips = ["Catat transaksi di hari yang sama, biar saldo nggak meleset.", "Tentuin batas rugi sebelum mulai, bukan sesudah.", "Jangan ngejar kekalahan. Istirahat dulu, meong.", "Pisahin uang kebutuhan dari betting wallet."];
@@ -12,15 +13,15 @@ async function report() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return "Login dulu, baru aku bisa bikin laporan.";
     const [a, s] = await Promise.all([
-      sb.from("accounts").select("balance").eq("user_id", user.id),
-      sb.from("bet_slips").select("stake,net_result,status").eq("user_id", user.id).order("created_at", { ascending: false }).limit(6),
+      sb.from("accounts").select("balance").eq("user_id", user.id).eq("account_type", "betting"),
+      fetchSlipsAndLegs(user.id),
     ]);
-    if (a.error || s.error) throw new Error();
+    if (a.error) throw new Error();
     const total = (a.data ?? []).reduce((n, x) => n + Number(x.balance), 0);
-    const slips = s.data ?? [];
+    const slips = s.slips;
     const wait = slips.filter((x) => x.status === "pending");
     const profit = slips.filter((x) => x.status !== "pending").reduce((n, x) => n + Number(x.net_result ?? 0), 0);
-    return `Total saldo ${rp(total)}. Laba/rugi 6 slip terbaru ${rp(profit)}. ${wait.length} slip menunggu (${rp(wait.reduce((n, x) => n + Number(x.stake), 0))}).${profit < 0 ? " Lagi minus, rem dulu ya." : ""}`;
+    return `Saldo betting ${rp(total)}. Laba/rugi all time ${rp(profit)}. ${wait.length} slip menunggu (${rp(wait.reduce((n, x) => n + Number(x.stake), 0))}).${profit < 0 ? " Lagi minus, rem dulu ya." : ""}`;
   } catch {
     return "Datanya gagal diambil, coba lagi nanti.";
   }
@@ -50,7 +51,7 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
         const home = !!dock && (!follow || (!free.current && dock.bottom > 90 && dock.top < innerHeight - 40));
         const maxX = innerWidth - 88, maxY = innerHeight - 96;
         let { x, y } = pos.current;
-        if (home && !press.current?.moved) { x = dock.left + (dock.width - 80) / 2; y = dock.top + (dock.height - 80) / 2; pos.current = { x: free.current ? x : 9999, y: free.current ? y : 9999 }; }
+        if (home && !press.current?.moved) { x = dock.left + (dock.width - 80) / 2; y = dock.bottom - 86; pos.current = { x: free.current ? x : 9999, y: free.current ? y : 9999 }; }
         else { x = Math.max(8, Math.min(x, maxX)); y = Math.max(72, Math.min(y, maxY)); }
         node.style.transform = `translate3d(${x}px,${y}px,0)`;
         node.style.visibility = follow || home ? "visible" : "hidden";

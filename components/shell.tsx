@@ -34,8 +34,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return apply(next);
     setSky(next ? "night" : "day");
-    setTimeout(() => apply(next), 1300);
-    setTimeout(() => setSky(""), 2600);
+    setTimeout(() => apply(next), 1700);
+    setTimeout(() => setSky(""), 3400);
   };
 
   return (
@@ -60,7 +60,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {open && <div className="island-scrim" onClick={() => setOpen(false)} />}
       <div className="content"><main className="main" key={path}>{children}</main></div>
       <Companion dark={dark} onTheme={toggleTheme} />
-      {sky && <div className={`sky ${sky}`} aria-hidden><i /></div>}
+      {sky && <svg className={`sky ${sky}`} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <rect className="sky-bg" x="0" y="0" width="1200" height="800" />
+        <circle className="sun" cx="600" cy="230" r="46" fill="#ffd45c" />
+        <g className="moon"><circle cx="600" cy="230" r="38" fill="#eef0ff" /><circle cx="586" cy="220" r="8" fill="#cdd1ee" /><circle cx="612" cy="244" r="5" fill="#cdd1ee" /></g>
+        <path d="M0 610V500L180 390l130 90 170-180 120 210 120-210 170 180 130-90 180 110v110z" fill="#4b4a78" />
+        <path d="M444 338l36-38 22 39-22-9zM698 339l22-39 36 38-36-8z" fill="#f4f2ff" />
+        <path d="M0 610v-60q200-60 380 20t220 30q60 10 220-30t380 40z" fill="#2c3157" />
+        <rect y="605" width="1200" height="195" fill="#355b85" />
+        <path className="glint" d="M560 630h80M575 660h50M550 695h100M582 730h36" stroke="#ffe9b0" strokeWidth="6" strokeLinecap="round" />
+      </svg>}
     </div>
   );
 }

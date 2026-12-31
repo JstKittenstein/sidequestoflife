@@ -29,8 +29,8 @@ function Breakdown({ title, column, rows }: { title: string; column: string; row
 
 export function AnalyticsPage() {
   const { ready, user } = useAuthData();
-  const [slips, setSlips] = useState<Slip[]>([]);
-  const [legs, setLegs] = useState<Leg[]>([]);
+  const [allSlips, setSlips] = useState<Slip[]>([]);
+  const [allLegs, setLegs] = useState<Leg[]>([]);
   useEffect(() => {
     if (!user) return;
     fetchSlipsAndLegs(user)
@@ -38,6 +38,14 @@ export function AnalyticsPage() {
       .catch((e: unknown) => toast.error(errorMessage(e, "Analytics gagal dimuat.")));
   }, [user]);
 
+  const [mode, setMode] = useState<"all" | "month">("all");
+  const [picked, setPicked] = useState("");
+  const keyOf = (date: string) => { const x = new Date(date); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; };
+  const months = [...new Set([keyOf(new Date().toISOString()), ...allSlips.map((s) => keyOf(s.created_at))])].sort().reverse();
+  const month = picked || months[0];
+  const slips = mode === "all" ? allSlips : allSlips.filter((s) => keyOf(s.created_at) === month);
+  const ids = new Set(slips.map((s) => s.id));
+  const legs = mode === "all" ? allLegs : allLegs.filter((l) => ids.has(l.slip_id));
   const settled = slips.filter((s) => s.status !== "pending");
   const stake = settled.reduce((n, s) => n + Number(s.stake), 0);
   const profit = settled.reduce((n, s) => n + Number(s.net_result ?? 0), 0);
@@ -53,6 +61,15 @@ export function AnalyticsPage() {
     <>
       <PageHeader title="Analytics" subtitle="Dihitung dari slip dan pertandingan yang tersimpan." />
       {ready && !user && <div className="notice"><span>Kamu belum login.</span><a className="btn secondary" href="/settings">Buka halaman login</a></div>}
+      <div className="period">
+        <button className={`btn ${mode === "all" ? "" : "secondary"}`} aria-pressed={mode === "all"} onClick={() => setMode("all")}>All time</button>
+        <button className={`btn ${mode === "month" ? "" : "secondary"}`} aria-pressed={mode === "month"} onClick={() => setMode("month")}>Monthly</button>
+        {mode === "month" && (
+          <select aria-label="Pilih bulan" value={month} onChange={(e) => setPicked(e.target.value)}>
+            {months.map((m) => <option key={m} value={m}>{new Date(`${m}-01T00:00:00`).toLocaleDateString("id-ID", { month: "long", year: "numeric" })}</option>)}
+          </select>
+        )}
+      </div>
       <div className="stats even">{stats.map(([label, value]) => <div className="stat" key={label}><span className="muted">{label}</span><strong>{value}</strong></div>)}</div>
       <div className="halves">
         <section className="panel">

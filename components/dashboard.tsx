@@ -1,4 +1,5 @@
 "use client";
+import { fetchSlipsAndLegs } from "@/lib/fetch-slips";
 import { useEffect,useState } from "react";
 import { createClient } from "@/lib/supabase";
 import { idr,dateID } from "@/lib/format";
@@ -22,16 +23,15 @@ export function Dashboard() {
   if(authError&&authError.name!=="AuthSessionMissingError")throw authError;
   if(!user){setSignedOut(true);
   return;
-  }const [a,t,s]=await Promise.all([sb.from("accounts").select("id,name,account_type,balance").eq("user_id",user.id),sb.from("transactions").select("id,type,amount,description,created_at,account_id").eq("user_id",user.id).order("created_at",{ascending:false}),sb.from("bet_slips").select("id,reference,platform,stake,total_odds,potential_payout,actual_payout,net_result,status,created_at,notes").eq("user_id",user.id).order("created_at",{ascending:false}).limit(6)]);
+  }const [a,t,s]=await Promise.all([sb.from("accounts").select("id,name,account_type,balance").eq("user_id",user.id),sb.from("transactions").select("id,type,amount,description,created_at,account_id").eq("user_id",user.id).order("created_at",{ascending:false}),fetchSlipsAndLegs(user.id)]);
   if(a.error)throw a.error;
   if(t.error)throw t.error;
-  if(s.error)throw s.error;
-  const accounts=a.data??[],tx=(t.data??[]) as Transaction[],slips=(s.data??[]) as Slip[];
+    const accounts=a.data??[],tx=(t.data??[]) as Transaction[],slips=s.slips;
   const sum=(type:string)=>tx.filter(x=>x.type===type).reduce((n,x)=>n+Number(x.amount),0);
   const settled=slips.filter(x=>x.status!=="pending");
   const profit=settled.reduce((n,x)=>n+Number(x.net_result??0),0);
   const personal=Number(accounts.find(x=>x.account_type==="personal")?.balance??0),betting=Number(accounts.find(x=>x.account_type==="betting")?.balance??0);
-  if(live)setData({personal,betting,deposit:sum("deposit"),withdrawal:sum("withdrawal"),stake:sum("stake"),payout:sum("payout")+sum("cashout"),profit,pending:slips.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.stake),0),transactions:tx.slice(0,8),slips,series:[]});
+  if(live)setData({personal,betting,deposit:sum("deposit"),withdrawal:sum("withdrawal"),stake:sum("stake"),payout:sum("payout")+sum("cashout"),profit,pending:slips.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.stake),0),transactions:tx.slice(0,8),slips:slips.slice(0,6),series:[]});
   }catch(e){if(live){setError(errorMessage(e,"Penyebab tidak diketahui."));
   toast.error("Data gagal dimuat");
   }}finally{if(live)setLoading(false);
@@ -39,11 +39,9 @@ export function Dashboard() {
   return()=>{live=false}},[]);
   const value = (n: number) => (loading ? <span className="skeleton" /> : <CountUp value={n} />);
   const stats = [
-    { label: "Total kekayaan", amount: data.personal + data.betting, sub: "Personal + betting", tone: "lead" },
-    { label: "Personal wallet", amount: data.personal, sub: "Dana pribadi", tone: "" },
-    { label: "Betting wallet", amount: data.betting, sub: "Saldo platform", tone: "" },
-    { label: "Laba/rugi betting", amount: data.profit, sub: "Dari 6 slip terbaru", tone: data.profit > 0 ? "positive" : data.profit < 0 ? "negative" : "" },
-    { label: "Stake menunggu", amount: data.pending, sub: "Dari 6 slip terbaru", tone: "" },
+    { label: "Betting wallet", amount: data.betting, sub: "Saldo platform", tone: "lead" },
+    { label: "Laba/rugi betting", amount: data.profit, sub: "All time", tone: data.profit > 0 ? "positive" : data.profit < 0 ? "negative" : "" },
+    { label: "Stake menunggu", amount: data.pending, sub: "All time", tone: "" },
   ];
   const header = <PageHeader title="Overview" subtitle="Posisi saldo dan aktivitas terakhir." action={<Link className="btn" href="/finance">Catat transaksi</Link>} />;
   const catLine = loading ? "Sebentar, lagi ngendus datamu…" : signedOut ? "Meong! Login dulu yuk." : error ? "Aduh, datanya belum ketangkap." : data.pending > 0 ? "Masih ada slip yang menunggu hasil." : "Semua tenang. Elus aku dulu boleh.";
@@ -52,7 +50,16 @@ export function Dashboard() {
     <>
       {header}
       <div className="cat-hero">
-        <div id="cat-dock" className="cat-dock"><span>🏠 Kandang</span></div>
+        <div id="cat-dock" className="cat-dock"><svg viewBox="0 0 150 150" aria-hidden>
+            <ellipse cx="75" cy="142" rx="68" ry="7" fill="#0002" />
+            <path d="M22 66h106v74H22z" fill="#e9b47c" />
+            <path d="M22 84h106M22 102h106M22 120h106" stroke="#c98d58" strokeWidth="2" />
+            <path d="M46 140V98a29 29 0 0 1 58 0v42z" fill="#5a3426" />
+            <path d="M52 140q23-14 46 0z" fill="#e0607e" />
+            <path d="M8 70 75 14l67 56-9 10-58-48-58 48z" fill="#b83b66" stroke="#8d2a4c" strokeWidth="3" strokeLinejoin="round" />
+            <circle cx="75" cy="55" r="11" fill="#fff6f1" />
+            <path d="M75 62q-7-5-3-9 2-1 3 1 1-2 3-1 4 4-3 9z" fill="#b83b66" />
+          </svg></div>
         <p className="bubble">{catLine}</p>
       </div>
       {signedOut && (
