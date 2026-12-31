@@ -23,17 +23,16 @@ export function Harian() {
   }, []);
   if (failed) return <div className="notice" role="alert"><span>Info batas risiko gagal dimuat. Muat ulang halaman.</span></div>;
   if (!data) return null;
-  const { base, today, target, periods } = data;
+  const { today, target, periods } = data;
   const limit = periods[0].limit;
   const kena = today < 0 && -today >= limit;
-  const persen = (n: number) => (base > 0 ? Math.round((n / base) * 1000) / 10 : 0).toLocaleString("id-ID");
 
   const bar = (label: string, nilai: number, batas: number, tone: string) => {
     const isi = batas > 0 ? Math.min(100, (nilai / batas) * 100) : 0;
     return (
       <div style={{ margin: "14px 0" }}>
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 4 }}>
-          <span>{label} {persen(nilai)}% / {persen(batas)}%</span>
+          <span>{label} {batas > 0 ? Math.floor((nilai / batas) * 100) : 0}%</span>
           <b className="num">{idr(nilai)} / {idr(batas)}</b>
         </div>
         <div className={tone} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(isi)}
