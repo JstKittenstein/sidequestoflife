@@ -1,4 +1,4 @@
-# Test report — PARLAY FINANCE
+# Test report — sidequestoflife
 
 Status pemeriksaan pada saat paket dibuat:
 

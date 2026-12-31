@@ -1,4 +1,4 @@
-# PARLAY FINANCE
+# sidequestoflife
 
 Personal financial management terminal berbahasa Indonesia. Aplikasi ini **bukan** bookmaker, prediction engine, atau platform untuk memasang taruhan. Pencatatan slip dilakukan manual oleh pemilik.
 

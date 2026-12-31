@@ -1,6 +1,6 @@
 # Deployment guide
 
-1. Download `parlay-finance.zip` dan extract.
+1. Download `sidequestoflife.zip` dan extract.
 2. Buat repository GitHub baru, lalu push seluruh isi folder (jangan sertakan `.env.local`).
 3. Buat project Supabase baru dan tunggu database siap.
 4. Buka SQL Editor → New query, paste seluruh `supabase_setup.sql`, lalu Run.

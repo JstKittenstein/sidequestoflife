@@ -1,4 +1,4 @@
--- PARLAY FINANCE — Supabase setup (PostgreSQL)
+-- sidequestoflife — Supabase setup (PostgreSQL)
 -- Run once on a NEW Supabase project using SQL Editor.
 create extension if not exists pgcrypto;
 
@@ -94,8 +94,8 @@ begin
   insert into public.accounts(user_id,name,account_type,balance) values(new.id,'Personal Wallet','personal',0), (new.id,'Betting Wallet','betting',0) on conflict(user_id,account_type) do nothing;
   return new;
 end $$;
-drop trigger if exists on_auth_user_created_parlay on auth.users;
-create trigger on_auth_user_created_parlay after insert on auth.users for each row execute function public.bootstrap_user();
+drop trigger if exists on_auth_user_created_sidequestoflife on auth.users;
+create trigger on_auth_user_created_sidequestoflife after insert on auth.users for each row execute function public.bootstrap_user();
 
 -- Every transaction must balance. The deferred trigger permits inserting the transaction and its two ledger lines atomically.
 create or replace function public.assert_ledger_balanced() returns trigger language plpgsql as $$
