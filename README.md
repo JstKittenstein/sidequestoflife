@@ -23,6 +23,9 @@ Personal financial management terminal berbahasa Indonesia. Aplikasi ini **bukan
 
 **Penting:** schema SQL ditujukan untuk project Supabase baru. Jalankan hanya sekali. Jangan gunakan service_role key pada frontend. Seluruh nominal menggunakan `numeric`, transaksi ledger disimpan berpasangan, dan RPC memproses saldo dalam transaksi database.
 
+## Migration isi slip
+Setelah `supabase_setup.sql`, jalankan `supabase/migrations/002_slip_legs.sql` di SQL Editor **sebelum** deploy kode terbaru. Berisi ID slip otomatis, isi pertandingan, settlement otomatis, dan GRANT akses tabel.
+
 ## Deploy Vercel
 1. Push folder project ke GitHub.
 2. Import repository di Vercel; framework Next.js terdeteksi otomatis.
