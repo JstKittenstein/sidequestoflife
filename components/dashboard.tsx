@@ -1,4 +1,5 @@
 "use client";
+import { isHalf, isHalfLoss } from "@/components/status";
 import { Harian } from "@/components/harian";
 import { PixelHouse } from "@/components/pixel";
 import { Keuangan } from "@/components/keuangan";
@@ -114,7 +115,7 @@ export function Dashboard() {
         {data.slips.length ? (
           <div className="table-wrap"><table>
             <thead><tr><th>Referensi</th><th>Platform</th><th className="num">Stake</th><th>Status</th></tr></thead>
-            <tbody>{data.slips.map((x) => <tr key={x.id}><td>{x.reference}</td><td>{x.platform}</td><td className="num">{idr(x.stake)}</td><td><Status value={x.status} /></td></tr>)}</tbody>
+            <tbody>{data.slips.map((x) => <tr key={x.id}><td>{x.reference}</td><td>{x.platform}</td><td className="num">{idr(x.stake)}</td><td><Status value={x.status} half={isHalf(x)} halfLoss={isHalfLoss(x)} /></td></tr>)}</tbody>
           </table></div>
         ) : (
           <div className="empty"><b>Belum ada slip</b><p className="muted">Slip yang kamu catat akan muncul di sini.</p><Link href="/betting">Buat slip</Link></div>

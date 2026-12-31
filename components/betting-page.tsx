@@ -1,4 +1,5 @@
 "use client";
+import { halfPayout, isHalf, isHalfLoss } from "@/components/status";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase";
@@ -68,6 +69,17 @@ export function BettingPage() {
     }
   }
 
+  async function settleHalf(slip: Slip, win: boolean) {
+    const payout = win ? halfPayout(slip) : Math.round(Number(slip.stake) * 50) / 100;
+    if (!confirm(`${win ? "Menang" : "Kalah"} setengah: payout Rp${payout.toLocaleString("id-ID")}. Simpan?`)) return;
+    const { error } = await createClient().rpc("settle_bet_slip", { p_slip_id: slip.id, p_status: win ? "won" : "cashout", p_actual_payout: payout });
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Settlement tersimpan");
+      await load();
+    }
+  }
+
   const editSlip = slips.find((s) => s.id === editing) ?? null;
 
   return (
@@ -87,7 +99,7 @@ export function BettingPage() {
           <section className="panel flush" key={slip.id}>
             <div className="panel-head">
               <div><b>{slip.reference}</b><div className="meta">{slip.platform} · {dateID(slip.created_at)}</div></div>
-              <Status value={slip.status} />
+              <Status value={slip.status} half={isHalf(slip)} halfLoss={isHalfLoss(slip)} />
             </div>
             <div className="panel-head">
               <span className="muted">Stake {idr(slip.stake)} · odds {Number(slip.total_odds)} · {slip.status === "pending" ? "potensi" : "payout"} {idr(slip.actual_payout ?? slip.potential_payout)}</span>
@@ -118,6 +130,8 @@ export function BettingPage() {
                 <button className="btn secondary" onClick={() => { setEditing(slip.id); window.scrollTo({ top: 0 }); }}>Edit isi slip</button>
                 <span className="muted">Tutup manual:</span>
                 {(["won", "lost", "void", "cashout"] as const).map((s) => <button key={s} className="btn secondary" onClick={() => settle(slip, s)}>{statusLabel[s]}</button>)}
+                <button className="btn secondary" onClick={() => settleHalf(slip, true)}>Menang ½</button>
+                <button className="btn secondary" onClick={() => settleHalf(slip, false)}>Kalah ½</button>
               </div>
             )}
           </section>
