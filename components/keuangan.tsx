@@ -7,27 +7,39 @@ import { idr } from "@/lib/format";
 export function Keuangan() {
   const [d, setD] = useState<Awaited<ReturnType<typeof fetchModal>> | null>(null);
   const [note, setNote] = useState("Menghitung…");
+  const [time, setTime] = useState("");
   useEffect(() => {
-    (async () => {
+    let live = true;
+    const load = async () => {
       try {
         const { data: { user } } = await createClient().auth.getUser();
         if (!user) return setNote("Login dulu buat cek keuangan.");
-        setD(await fetchModal(user.id));
-      } catch { setNote("Gagal dihitung, coba muat ulang."); }
-    })();
+        const next = await fetchModal(user.id);
+        if (live) { setD(next); setTime(new Date().toLocaleTimeString("id-ID")); }
+      } catch { if (live) setNote("Gagal dihitung, coba muat ulang."); }
+    };
+    load();
+    const id = setInterval(() => { if (!document.hidden) load(); }, 15000);
+    document.addEventListener("visibilitychange", load);
+    return () => { live = false; clearInterval(id); document.removeEventListener("visibilitychange", load); };
   }, []);
   return (
     <section className="panel">
       <h2>Cek keuangan</h2>
       {d ? (
         <>
+          <h3>Real time</h3>
           <dl className="rows">
-            <div><dt>Sisa modal di wallet</dt><dd>{idr(d.capitalLeft)}</dd></div>
-            <div><dt>Sisa keuntungan (belum ditarik)</dt><dd>{idr(d.profitLeft)}</dd></div>
-            <div><dt>Keuntungan sudah ditarik</dt><dd>{idr(d.profitTaken)}</dd></div>
-            <div><dt>Modal belum balik &amp; tidak ada di saldo</dt><dd>{idr(d.shortfall)}</dd></div>
+            <div><dt>Modal bersih (sisa di wallet)</dt><dd>{idr(d.capitalLeft)}</dd></div>
+            <div><dt>Keuntungan bersih (belum ditarik)</dt><dd>{idr(d.profitLeft)}</dd></div>
+            <div><dt>Stake menunggu hasil</dt><dd>{idr(d.pending)}</dd></div>
           </dl>
-          <p className="muted">Total deposit {idr(d.deposit)}, total ditarik {idr(d.withdrawn)}. Penarikan dihitung balik modal dulu. Stake yang masih menunggu belum masuk saldo.</p>
+          <h3>All time</h3>
+          <dl className="rows">
+            <div><dt>Modal bersih (total deposit)</dt><dd>{idr(d.deposit)}</dd></div>
+            <div><dt>{d.netProfit < 0 ? "Rugi bersih" : "Keuntungan bersih"}</dt><dd>{idr(d.netProfit)}</dd></div>
+          </dl>
+          <p className="meta">Diperbarui {time}, otomatis tiap 15 detik.</p>
         </>
       ) : <p className="muted">{note}</p>}
     </section>

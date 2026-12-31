@@ -12,10 +12,14 @@ export async function fetchModal(user: string) {
     for (const t of data) if (t.type === "deposit") deposit += Number(t.amount); else withdrawn += Number(t.amount);
     if (data.length < 1000) break;
   }
+  const open = await sb.from("bet_slips").select("stake").eq("user_id", user).eq("status", "pending");
+  if (open.error) throw open.error;
+  const pending = open.data.reduce((n, s) => n + Number(s.stake), 0);
   const balance = Number(acc.data.balance);
   const unreturned = Math.max(0, deposit - withdrawn); // modal yang belum balik
   return {
-    deposit, withdrawn, balance,
+    deposit, withdrawn, balance, pending,
+    netProfit: balance + pending + withdrawn - deposit,
     capitalLeft: Math.min(balance, unreturned),
     profitLeft: Math.max(0, balance - unreturned),
     profitTaken: Math.max(0, withdrawn - deposit),

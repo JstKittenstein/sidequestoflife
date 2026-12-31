@@ -13,7 +13,7 @@ async function money() {
     const { data: { user } } = await createClient().auth.getUser();
     if (!user) return "Login dulu buat cek modal.";
     const d = await fetchModal(user.id);
-    return `Sisa modal ${rp(d.capitalLeft)}. Untung belum ditarik ${rp(d.profitLeft)}, sudah ditarik ${rp(d.profitTaken)}.`;
+    return `Real time: modal ${rp(d.capitalLeft)}, untung ${rp(d.profitLeft)}. All time: modal ${rp(d.deposit)}, untung/rugi ${rp(d.netProfit)}.`;
   } catch {
     return "Gagal ngecek, coba lagi nanti.";
   }

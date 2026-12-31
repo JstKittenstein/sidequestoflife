@@ -11,8 +11,8 @@ import { PageHeader } from "@/components/page-header";
 import { toast } from "sonner";
 import Link from "next/link";
 import type { Transaction,Slip } from "@/lib/types";
-type Summary={personal:number;betting:number;deposit:number;withdrawal:number;stake:number;payout:number;profit:number;pending:number;transactions:Transaction[];slips:Slip[];series:{date:string;net:number}[]};
-const blank:Summary={personal:0,betting:0,deposit:0,withdrawal:0,stake:0,payout:0,profit:0,pending:0,transactions:[],slips:[],series:[]};
+type Summary={betting:number;deposit:number;withdrawal:number;stake:number;payout:number;profit:number;pending:number;transactions:Transaction[];slips:Slip[];series:{date:string;net:number}[]};
+const blank:Summary={betting:0,deposit:0,withdrawal:0,stake:0,payout:0,profit:0,pending:0,transactions:[],slips:[],series:[]};
 export function Dashboard() {
   const [data,setData]=useState(blank);
   const [loading,setLoading]=useState(true);
@@ -31,8 +31,8 @@ export function Dashboard() {
   const sum=(type:string)=>tx.filter(x=>x.type===type).reduce((n,x)=>n+Number(x.amount),0);
   const settled=slips.filter(x=>x.status!=="pending");
   const profit=settled.reduce((n,x)=>n+Number(x.net_result??0),0);
-  const personal=Number(accounts.find(x=>x.account_type==="personal")?.balance??0),betting=Number(accounts.find(x=>x.account_type==="betting")?.balance??0);
-  if(live)setData({personal,betting,deposit:sum("deposit"),withdrawal:sum("withdrawal"),stake:sum("stake"),payout:sum("payout")+sum("cashout"),profit,pending:slips.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.stake),0),transactions:tx.slice(0,8),slips:slips.slice(0,6),series:[]});
+  const betting=Number(accounts.find(x=>x.account_type==="betting")?.balance??0);
+  if(live)setData({betting,deposit:sum("deposit"),withdrawal:sum("withdrawal"),stake:sum("stake"),payout:sum("payout")+sum("cashout"),profit,pending:slips.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.stake),0),transactions:tx.slice(0,8),slips:slips.slice(0,6),series:[]});
   }catch(e){if(live){setError(errorMessage(e,"Penyebab tidak diketahui."));
   toast.error("Data gagal dimuat");
   }}finally{if(live)setLoading(false);
