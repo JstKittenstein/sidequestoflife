@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase";
 import { idr } from "@/lib/format";
+import { fetchModal } from "@/lib/modal";
 import { hitung, loadPct, type Row } from "@/lib/risk";
 
 export function Harian() {
@@ -12,13 +13,14 @@ export function Harian() {
       const sb = createClient();
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return;
-      const [a, s, r] = await Promise.all([
-        sb.from("accounts").select("balance,modal").eq("user_id", user.id).eq("account_type", "betting").single(),
+      const [a, s, r, m] = await Promise.all([
+        sb.from("accounts").select("balance").eq("user_id", user.id).eq("account_type", "betting").single(),
         sb.from("bet_slips").select("stake,status,net_result,settled_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1000),
         sb.from("risk_limits").select("*").eq("user_id", user.id).maybeSingle(),
+        fetchModal(user.id).catch(() => null),
       ]);
-      if (a.error || s.error || r.error) { setFailed(true); return; }
-      setData(hitung(s.data as Row[], Number(a.data.balance), r.data ?? {}, loadPct(), Number(a.data.modal)));
+      if (a.error || s.error || r.error || !m) { setFailed(true); return; }
+      setData(hitung(s.data as Row[], Number(a.data.balance), r.data ?? {}, loadPct(), m.capitalLeft + m.pending));
     })();
   }, []);
   if (failed) return <div className="notice" role="alert"><span>Info batas risiko gagal dimuat. Muat ulang halaman.</span></div>;

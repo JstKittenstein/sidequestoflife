@@ -19,7 +19,7 @@ export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, mo
   const pending = rows.filter((r) => r.status === "pending").reduce((n, r) => n + Number(r.stake), 0);
   const equity = wallet + pending;
   const capital = Math.min(modal, equity), profit = equity - capital;
-  const base = Math.max(0, Math.min(modal, equity - today)); // modal di awal hari (perkiraan)
+  const base = Math.max(0, Math.min(modal + Math.max(0, -today), equity - today)); // modal di awal hari (perkiraan)
   const target = (base * pct.target) / 100;
 
   const daily = num(limits.daily_loss_limit);

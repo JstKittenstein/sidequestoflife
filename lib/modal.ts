@@ -27,6 +27,7 @@ export async function fetchModal(user: string) {
     const amount = Number(t.amount), id = t.reference_id ?? "";
     // "income" ke betting wallet = modal yang dicatat lewat menu Pemasukan lama.
     if (t.type === "deposit" || (t.type === "income" && t.account_id === acc.data.id)) { deposit += amount; capital += amount; }
+    else if (t.type === "internal_transfer") capital += amount; // keuntungan dipindah ke modal
     else if (t.type === "withdrawal") { withdrawn += amount; capital = Math.max(0, capital - amount); }
     else if (t.type === "stake") { const part = Math.min(capital, amount); capital -= part; held.set(id, part); }
     else if (t.type === "payout" || t.type === "cashout") {
