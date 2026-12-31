@@ -44,7 +44,7 @@
 [data-skin="lofi"] .cat, [data-skin="lofi"] .cat-dock svg:not(.px) { display: none; }
 :root[data-skin="lofi"] { --canvas: #cdb8d8; --raised: #fbeedb; --hover: #f1d5c4; --line: #2b1d2e; --line-strong: #2b1d2e; --text: #2b1d2e; --muted: #5e4863; --accent: #6c3fa0; --on-accent: #fff4e0; --ok: #2f6b4f; --bad: #a32f48; --wait: #7a5200; }
 :root[data-skin="lofi"][data-theme="dark"] { --canvas: #17132b; --raised: #262043; --hover: #382f5e; --line: #8d7cc4; --line-strong: #8d7cc4; --text: #f6e7ff; --muted: #bcaedb; --accent: #ffb86b; --on-accent: #2b1d2e; --ok: #8fe0a8; --bad: #ff8fa0; --wait: #ffd36b; }
-[data-skin="lofi"] body, [data-skin="lofi"] h1, [data-skin="lofi"] h2 { font-family: "Pixelify Sans", ui-monospace, monospace; }
+[data-skin="lofi"] body, [data-skin="lofi"] h1, [data-skin="lofi"] h2 { font-family: "VT323", ui-monospace, monospace; }
 [data-skin="lofi"] body { background-attachment: fixed; background-repeat: repeat-x; background-position: bottom; background-size: 320px 160px; image-rendering: pixelated;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32' shape-rendering='crispEdges'%3E%3Cpath fill='%232b1d2e' opacity='.45' d='M0 32V18h6v-4h8v10h4V8h10v14h5v-6h9v-6h3v-3h2v3h3v14h6V20h8v12z'/%3E%3Cpath fill='%23ffd36b' d='M2 21h2v2H2zm8-3h2v2h-2zm11-6h2v2h-2zm3 6h2v2h-2zm12 2h2v2h-2zm7-6h2v2h-2zm15 10h2v2h-2z'/%3E%3C/svg%3E"); }
 [data-skin="lofi"] .panel, [data-skin="lofi"] .stat, [data-skin="lofi"] .notice, [data-skin="lofi"] .bubble, [data-skin="lofi"] .glass, [data-skin="lofi"] .btn, [data-skin="lofi"] .input, [data-skin="lofi"] .cat-panel button, [data-skin="lofi"] .island nav a { border-radius: 0; }
@@ -53,3 +53,14 @@
 [data-skin="lofi"] .btn:active { translate: 4px 4px; box-shadow: none; }
 [data-skin="lofi"] .sky { shape-rendering: crispEdges; }
 [data-skin="lofi"] .recharts-bar { filter: hue-rotate(-70deg); }
+/* VT323 cuma punya 1 ketebalan: jangan dipalsukan bold, dan diperbesar */
+:root[data-skin="lofi"] { font-size: 19px; font-synthesis: none; --px: #2b1d2e; }
+:root[data-skin="lofi"][data-theme="dark"] { --px: #8d7cc4; }
+[data-skin="lofi"] body { font-size: 1.1rem; line-height: 1.35; -webkit-font-smoothing: none; }
+[data-skin="lofi"] :is(h1, h2, h3, b, strong, th, dt, dd, button, .btn, .meta, .navlink) { font-weight: 400; letter-spacing: .02em; }
+[data-skin="lofi"] .meta, [data-skin="lofi"] .island nav a { font-size: 1rem; }
+[data-skin="lofi"] .stats { display: grid; gap: 18px; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; padding: 4px; }
+/* Kotak ala dialog game: sudut bertingkat */
+[data-skin="lofi"] :is(.panel, .stat, .notice, .bubble, .btn, .glass) { border: 0; border-radius: 0; margin: 4px; box-shadow: 0 -4px 0 var(--px), 0 4px 0 var(--px), -4px 0 0 var(--px), 4px 0 0 var(--px), 0 8px 0 #2b1d2e44; }
+[data-skin="lofi"] .stat { background: var(--raised); margin: 0; }
+[data-skin="lofi"] .island.glass { margin: 0; }
