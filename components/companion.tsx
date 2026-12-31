@@ -69,12 +69,20 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
 
   useEffect(() => {
     if (!panel) return;
-    const place = () => { const r = el.current?.getBoundingClientRect(); if (r) setSpots(layout(r.left + 40, r.top + 40, 7)); };
-    place();
+    // Pantau posisi kucing tiap frame: bola ikut nyusun ulang saat digeser, meluncur, atau layar diputar.
+    let id = 0, last = "";
+    const watch = () => {
+      const r = el.current?.getBoundingClientRect();
+      const key = r ? `${Math.round(r.left)},${Math.round(r.top)},${innerWidth},${innerHeight}` : "";
+      if (r && key !== last) { last = key; setSpots(layout(r.left + 40, r.top + 40, 7)); }
+      id = requestAnimationFrame(watch);
+    };
+    watch();
+    const outside = (e: Event) => { if (!el.current?.contains(e.target as Node)) setPanel(false); };
     const close = () => setPanel(false);
-    addEventListener("resize", place);
+    document.addEventListener("pointerdown", outside, true);
     addEventListener("scroll", close);
-    return () => { removeEventListener("resize", place); removeEventListener("scroll", close); };
+    return () => { cancelAnimationFrame(id); document.removeEventListener("pointerdown", outside, true); removeEventListener("scroll", close); };
   }, [panel]);
 
   useEffect(() => {
@@ -124,7 +132,7 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
   };
   const move = (e: PE) => {
     const p = press.current;
-    if (!p || p.held) return;
+    if (!p) return;
     if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) return;
     clearTimeout(p.t); p.moved = true; free.current = true;
     let x = e.clientX - p.ox, y = e.clientY - p.oy;
