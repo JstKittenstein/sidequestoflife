@@ -1,4 +1,5 @@
 "use client";
+import { PixelCat } from "@/components/pixel";
 import { useEffect, useRef, useState } from "react";
 
 /** Original cat mascot: eyes follow the pointer, petting it makes it purr. */
@@ -29,7 +30,7 @@ export function Cat({ size = 120, interactive = false }: { size?: number; intera
     return () => clearTimeout(t);
   }, [pets]);
 
-  const art = (
+  const art = (<>
     <svg ref={ref} width={size} height={size} viewBox="0 0 120 120" aria-hidden className="cat">
       <path className="cat-tail" d="M88 100c22 2 26-20 14-30" fill="none" stroke="#f2a65a" strokeWidth="10" strokeLinecap="round" />
       <ellipse cx="60" cy="96" rx="32" ry="20" fill="#f7b76f" />
@@ -51,7 +52,7 @@ export function Cat({ size = 120, interactive = false }: { size?: number; intera
       <path d="M32 66 14 63M32 72l-17 4M88 66l18-3M88 72l17 4" stroke="#a9744f" strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="33" cy="66" r="5" fill="#ffc9d2" opacity=".8" />
       <circle cx="87" cy="66" r="5" fill="#ffc9d2" opacity=".8" />
-    </svg>
+    </svg><PixelCat size={size} /></>
   );
 
   if (!interactive) return art;

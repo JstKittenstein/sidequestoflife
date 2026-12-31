@@ -28,12 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { try { apply(localStorage.getItem("theme") === "dark"); } catch {} }, []);
   useEffect(() => setOpen(false), [path]);
 
-  const [lofi, setLofi] = useState(false);
-  useEffect(() => { try { const v = localStorage.getItem("skin") === "lofi"; setLofi(v); document.documentElement.dataset.skin = v ? "lofi" : "cute"; } catch {} }, []);
-  const toggleSkin = () => {
-    const v = !lofi; setLofi(v); document.documentElement.dataset.skin = v ? "lofi" : "cute";
-    try { localStorage.setItem("skin", v ? "lofi" : "cute"); } catch {}
-  };
+  useEffect(() => { try { document.documentElement.dataset.skin = localStorage.getItem("skin") === "lofi" ? "lofi" : "cute"; } catch {} }, []);
 
   const toggleTheme = () => {
     if (sky) return;
@@ -63,13 +58,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <button className="skin-toggle" onClick={toggleSkin}>{lofi ? "🎀 Tema cute" : "🎧 Tema lofi"}</button>
           </div>
         </div>
       </header>
       {open && <div className="island-scrim" onClick={() => setOpen(false)} />}
       <div className="content"><main className="main" key={path}>{children}</main></div>
-      <Companion dark={dark} onTheme={toggleTheme} lofi={lofi} onSkin={toggleSkin} />
+      <Companion dark={dark} onTheme={toggleTheme} />
       {sky && <svg className={`sky ${sky}`} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden>
         <rect className="sky-bg" x="0" y="0" width="1200" height="800" />
         <circle className="sun" cx="600" cy="230" r="46" fill="#ffd45c" />

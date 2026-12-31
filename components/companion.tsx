@@ -39,7 +39,7 @@ async function report() {
   }
 }
 
-export function Companion({ dark, onTheme, lofi, onSkin }: { dark: boolean; onTheme: () => void; lofi: boolean; onSkin: () => void }) {
+export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 9999, y: 9999 });
   const free = useRef(false);
@@ -120,7 +120,6 @@ export function Companion({ dark, onTheme, lofi, onSkin }: { dark: boolean; onTh
           <button onClick={async () => { setPanel(false); setSay("Bentar, aku hitung dulu…"); setSay(await money()); }}>💰 Cek modal</button>
           <button onClick={() => setMode(!follow)}>{follow ? "🏠 Balik ke dock" : "🚶 Ikutin aku"}</button>
           <button onClick={() => { setPanel(false); onTheme(); }}>{dark ? "🌅 Mode terang" : "🌙 Mode gelap"}</button>
-          <button onClick={() => { setPanel(false); onSkin(); }}>{lofi ? "🎀 Tema cute" : "🎧 Tema lofi"}</button>
           <button onClick={() => setPanel(false)}>✕ Tutup</button>
         </div>
       ) : say && <p className="glass cat-say" role="status">{say}</p>}

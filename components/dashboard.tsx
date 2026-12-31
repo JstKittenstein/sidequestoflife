@@ -1,4 +1,5 @@
 "use client";
+import { PixelHouse } from "@/components/pixel";
 import { Keuangan } from "@/components/keuangan";
 import { fetchSlipsAndLegs } from "@/lib/fetch-slips";
 import { useEffect,useState } from "react";
@@ -60,7 +61,7 @@ export function Dashboard() {
             <path d="M8 70 75 14l67 56-9 10-58-48-58 48z" fill="#b83b66" stroke="#8d2a4c" strokeWidth="3" strokeLinejoin="round" />
             <circle cx="75" cy="55" r="11" fill="#fff6f1" />
             <path d="M75 62q-7-5-3-9 2-1 3 1 1-2 3-1 4 4-3 9z" fill="#b83b66" />
-          </svg></div>
+          </svg><PixelHouse /></div>
         <p className="bubble">{catLine}</p>
       </div>
       {signedOut && (
