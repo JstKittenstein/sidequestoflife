@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as PE } from "react";
 import { Cat } from "@/components/cat";
 import { fetchSlipsAndLegs } from "@/lib/fetch-slips";
 import { fetchModal } from "@/lib/modal";
@@ -39,6 +39,23 @@ async function report() {
   }
 }
 
+// Cari tempat kosong di sekeliling kucing: lingkaran dalam dulu, sisanya ke lingkaran luar.
+function layout(cx: number, cy: number, count: number) {
+  const size = 58, gap = 10;
+  const inside = (x: number, y: number) => cx + x >= size / 2 + 6 && cx + x <= innerWidth - size / 2 - 6 && cy + y >= 72 + size / 2 && cy + y <= innerHeight - size / 2 - 8;
+  const at = (r: number, deg: number) => ({ x: Math.cos((deg * Math.PI) / 180) * r, y: Math.sin((deg * Math.PI) / 180) * r });
+  const full = Array.from({ length: count }, (_, i) => at(92, -90 + (i * 360) / count));
+  if (full.every((p) => inside(p.x, p.y))) return full;
+  const out: { x: number; y: number }[] = [];
+  for (let r = 88; out.length < count && r < 600; r += size + gap) {
+    for (let d = 0; d < 360 && out.length < count; d += 2) {
+      const p = at(r, d - 90);
+      if (inside(p.x, p.y) && out.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= size + gap)) out.push(p);
+    }
+  }
+  return out;
+}
+
 export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 9999, y: 9999 });
@@ -48,6 +65,17 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
   const [panel, setPanel] = useState(false);
   const [say, setSay] = useState("");
   const [hearts, setHearts] = useState(0);
+  const [spots, setSpots] = useState<{ x: number; y: number }[]>([]);
+
+  useEffect(() => {
+    if (!panel) return;
+    const place = () => { const r = el.current?.getBoundingClientRect(); if (r) setSpots(layout(r.left + 40, r.top + 40, 7)); };
+    place();
+    const close = () => setPanel(false);
+    addEventListener("resize", place);
+    addEventListener("scroll", close);
+    return () => { removeEventListener("resize", place); removeEventListener("scroll", close); };
+  }, [panel]);
 
   useEffect(() => {
     try { setFollow(localStorage.getItem("cat-follow") !== "0"); } catch {}
@@ -113,14 +141,23 @@ export function Companion({ dark, onTheme }: { dark: boolean; onTheme: () => voi
   return (
     <div ref={el} className="companion">
       {panel ? (
-        <div className="glass cat-panel" role="dialog" aria-label="Kontrol kucing">
-          <button onClick={pat}>🐾 Pat pat</button>
-          <button onClick={() => { setPanel(false); setSay(tips[Math.floor(Math.random() * tips.length)]); }}>💡 Saran</button>
-          <button onClick={async () => { setPanel(false); setSay("Bentar, aku cek dulu…"); setSay(await report()); }}>📊 Laporan</button>
-          <button onClick={async () => { setPanel(false); setSay("Bentar, aku hitung dulu…"); setSay(await money()); }}>💰 Cek modal</button>
-          <button onClick={() => setMode(!follow)}>{follow ? "🏠 Balik ke dock" : "🚶 Ikutin aku"}</button>
-          <button onClick={() => { setPanel(false); onTheme(); }}>{dark ? "🌅 Mode terang" : "🌙 Mode gelap"}</button>
-          <button onClick={() => setPanel(false)}>✕ Tutup</button>
+        <div className="orbs" role="dialog" aria-label="Kontrol kucing">
+          {([
+            ["🐾", "Pat", () => { setPanel(false); pat(); }],
+            ["💡", "Saran", () => { setPanel(false); setSay(tips[Math.floor(Math.random() * tips.length)]); }],
+            ["📊", "Laporan", async () => { setPanel(false); setSay("Bentar, aku cek dulu…"); setSay(await report()); }],
+            ["💰", "Modal", async () => { setPanel(false); setSay("Bentar, aku hitung dulu…"); setSay(await money()); }],
+            [follow ? "🏠" : "🚶", follow ? "Dock" : "Ikut", () => setMode(!follow)],
+            [dark ? "🌅" : "🌙", dark ? "Terang" : "Gelap", () => { setPanel(false); onTheme(); }],
+            ["✕", "Tutup", () => setPanel(false)],
+          ] as [string, string, () => void][]).map(([icon, label, run], n) => {
+            const p = spots[n] ?? { x: 0, y: 0 };
+            return (
+              <button key={n} className="orb glass" onClick={run} style={{ "--x": `${p.x}px`, "--y": `${p.y}px`, animationDelay: `${n * 45}ms` } as CSSProperties}>
+                <span aria-hidden>{icon}</span>{label}
+              </button>
+            );
+          })}
         </div>
       ) : say && <p className="glass cat-say" role="status">{say}</p>}
       {hearts > 0 && <span key={hearts} className="heart" aria-hidden>💗</span>}
