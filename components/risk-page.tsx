@@ -8,8 +8,6 @@ import { defaults, loadPct, type Pct } from "@/lib/risk";
 
 const rupiah = {
   daily_loss_limit: "Batas rugi harian",
-  weekly_loss_limit: "Batas rugi mingguan",
-  monthly_loss_limit: "Batas rugi bulanan",
   maximum_stake: "Stake maksimum",
   maximum_pending_exposure: "Total stake menunggu maksimum",
 };
@@ -38,7 +36,7 @@ export function RiskPage() {
     e.preventDefault();
     if (!user) { toast.error("Login dulu untuk menyimpan."); return; }
     const payload = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v === "" ? null : Number(v)]));
-    const { error } = await createClient().from("risk_limits").upsert({ user_id: user, ...payload }, { onConflict: "user_id" });
+    const { error } = await createClient().from("risk_limits").upsert({ user_id: user, ...payload, weekly_loss_limit: null, monthly_loss_limit: null }, { onConflict: "user_id" });
     if (error) { toast.error(error.message); return; }
     try { localStorage.setItem("harian", JSON.stringify(pct)); } catch {}
     toast.success("Batas risiko disimpan");
@@ -46,7 +44,7 @@ export function RiskPage() {
 
   return (
     <>
-      <PageHeader title="Batas risiko" subtitle="Semua pengaturan batas. Hasilnya tampil di Overview." />
+      <PageHeader title="Batas risiko" subtitle="Target dan batas harian. Hasilnya tampil di Overview." />
       <section className="panel narrow">
         <form className="form-grid" onSubmit={save}>
           {(Object.keys(rupiah) as Key[]).map((k) => (

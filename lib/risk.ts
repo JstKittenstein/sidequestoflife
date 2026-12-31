@@ -11,13 +11,9 @@ const num = (v: number | null | undefined) => (v == null ? null : Number(v));
 
 export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, modal: number, now = new Date()) {
   const todayKey = day(now);
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-  const weekKey = day(monday), monthKey = todayKey.slice(0, 8) + "01";
 
   const perDay = new Map<string, number>();
   for (const r of rows) if (r.settled_at) perDay.set(day(r.settled_at), (perDay.get(day(r.settled_at)) ?? 0) + Number(r.net_result ?? 0));
-  const since = (key: string) => [...perDay].filter(([d]) => d >= key).reduce((n, [, v]) => n + v, 0);
 
   const today = perDay.get(todayKey) ?? 0;
   const pending = rows.filter((r) => r.status === "pending").reduce((n, r) => n + Number(r.stake), 0);
@@ -29,8 +25,6 @@ export function hitung(rows: Row[], wallet: number, limits: Limits, pct: Pct, mo
   const daily = num(limits.daily_loss_limit);
   const periods = [
     { label: "harian", limit: daily ?? (base * pct.loss) / 100, net: today, fixed: daily != null },
-    { label: "mingguan", limit: num(limits.weekly_loss_limit), net: since(weekKey), fixed: true },
-    { label: "bulanan", limit: num(limits.monthly_loss_limit), net: since(monthKey), fixed: true },
   ].flatMap((p) => (p.limit == null ? [] : [{ ...p, limit: p.limit, used: Math.max(0, -p.net), room: Math.max(0, p.limit + p.net - pending) }]));
 
   const hit = periods.find((p) => (p.used > 0 && p.used >= p.limit) || (p.fixed && p.limit === 0));

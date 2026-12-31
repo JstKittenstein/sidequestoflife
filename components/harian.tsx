@@ -35,8 +35,9 @@ export function Harian() {
       <dl className="rows">
         <div><dt>Modal (dasar hitungan)</dt><dd>{idr(capital)}</dd></div>
         <div><dt>Keuntungan</dt><dd>{idr(profit)}</dd></div>
-        <div><dt>Target untung</dt><dd>{idr(target)}</dd></div>
-        {periods.map((p) => <div key={p.label}><dt>Rugi {p.label} (terpakai / batas)</dt><dd>{idr(p.used)} / {idr(p.limit)}</dd></div>)}
+        <div><dt>Target untung hari ini</dt><dd>{idr(target)}</dd></div>
+        <div><dt>Kurang dari target</dt><dd>{idr(Math.max(0, target - today))}</dd></div>
+        {periods.map((p) => <div key={p.label}><dt>Rugi hari ini / batas</dt><dd>{idr(p.used)} / {idr(p.limit)}</dd></div>)}
         {maxPending != null && <div><dt>Stake menunggu (terpakai / batas)</dt><dd>{idr(pending)} / {idr(maxPending)}</dd></div>}
         <div><dt>Maks. slip berikutnya</dt><dd>{idr(maxStake)}</dd></div>
       </dl>
